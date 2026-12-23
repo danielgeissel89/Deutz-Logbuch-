@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1b5e20" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Deutz-Fuhrpark &amp; Ernte-Logbuch</title>
+  <style>
+    :root {
+      --green-dark: #144518;
+      --green: #1f6e26;
+      --green-light: #e8f5e9;
+      --accent: #388e3c;
+      --bg: #f3f5f4;
+      --card: #ffffff;
+      --text: #1c2420;
+      --muted: #5c6b63;
+      --border: #d8e0dc;
+      --red: #c62828;
+      --red-bg: #ffebee;
+      --amber: #ef6c00;
+      --amber-bg: #fff3e0;
+      --blue: #1565c0;
+      --blue-bg: #e3f2fd;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 84px; }
+    header {
+      background: linear-gradient(135deg, var(--green-dark), var(--green));
+      color: #fff; padding: 14px 16px; position: sticky; top: 0; z-index: 20;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+    }
+    .header-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .badge-icon {
+      width: 38px; height: 38px; border-radius: 10px; background: rgba(255,255,255,0.16);
+      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px;
+      border: 1px solid rgba(255,255,255,0.28);
+    }
+    h1 { margin: 0; font-size: 17px; line-height: 1.2; }
+    .subtitle { font-size: 11.5px; opacity: 0.88; margin-top: 2px; }
+    .sync-toggle {
+      display: flex; background: rgba(0,0,0,0.25); border-radius: 999px; padding: 3px; border: 1px solid rgba(255,255,255,0.2);
+    }
+    .sync-toggle button {
+      border: none; background: transparent; color: rgba(255,255,255,0.8); padding: 5px 10px;
+      border-radius: 999px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .sync-toggle button.active { background: #fff; color: var(--green-dark); }
+    .container { max-width: 720px; margin: 0 auto; padding: 12px; }
+    .card {
+      background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 12px;
+      border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .card-title { font-size: 15px; font-weight: 700; margin: 0 0 10px 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .due-item {
+      padding: 10px 12px; border-radius: 10px; margin-bottom: 8px; border-left: 4px solid var(--green);
+      background: #f8faf9; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .due-item.overdue { background: var(--red-bg); border-left-color: var(--red); }
+    .due-item.soon { background: var(--amber-bg); border-left-color: var(--amber); }
+    .due-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .action-group { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+    .pill {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: var(--green-light); color: var(--green-dark);
+    }
+    .pill.private { background: #eceff1; color: #37474f; }
+    .machine-bar { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; }
+    .machine-chip {
+      border: 1.5px solid var(--border); background: #fff; border-radius: 12px; padding: 8px 12px;
+      white-space: nowrap; cursor: pointer; text-align: left; flex-shrink: 0;
+    }
+    .machine-chip.active { border-color: var(--green); background: var(--green-light); }
+    .machine-chip strong { display: block; font-size: 13px; color: var(--text); }
+    .machine-chip span { font-size: 11px; color: var(--muted); }
+    .tabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 12px; }
+    .tab-btn {
+      border: 1px solid var(--border); background: #fff; padding: 8px 12px; border-radius: 10px;
+      font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; color: var(--text);
+    }
+    .tab-btn.active { background: var(--green); color: #fff; border-color: var(--green); }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin: 10px 0 4px; }
+    input, select, textarea {
+      width: 100%; padding: 10px 11px; border: 1px solid var(--border); border-radius: 10px;
+      font-size: 14px; background: #fff; color: var(--text);
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn {
+      border: none; border-radius: 10px; padding: 11px 14px; font-size: 14px; font-weight: 700;
+      cursor: pointer; background: var(--green); color: #fff; width: 100%; margin-top: 10px;
+    }
+    .btn.secondary { background: #e8ecea; color: var(--text); }
+    .btn.danger { background: var(--red-bg); color: var(--red); border: 1px solid #ffcdd2; }
+    .btn.small { padding: 6px 9px; font-size: 12px; width: auto; margin-top: 0; }
+    .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
+    .stat-box { background: #f7faf8; border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
+    .stat-box .val { font-size: 18px; font-weight: 800; color: var(--green-dark); }
+    .stat-box .lbl { font-size: 11.5px; color: var(--muted); }
+    .list-row {
+      padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .list-row:last-child { border-bottom: none; }
+    .muted-line { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .hidden { display: none !important; }
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-around; padding: 8px 4px; z-index: 20;
+    }
+    .bottom-nav button {
+      border: none; background: none; font-size: 12px; font-weight: 700; color: var(--muted);
+      padding: 6px 12px; border-radius: 8px; cursor: pointer;
+    }
+    .bottom-nav button.active { color: var(--green); background: var(--green-light); }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="brand">
+      <div class="badge-icon">DF</div>
+      <div>
+        <h1>Deutz-Fuhrpark &amp; Ernte-Logbuch</h1>
+        <div class="subtitle" id="syncStatusText">Modus: Offline (Lokal gespeichert)</div>
+      </div>
+    </div>
+    <div class="sync-toggle">
+      <button id="btnOffline" class="active" onclick="setSyncMode(false)">Offline</button>
+      <button id="btnSync" onclick="setSyncMode(true)">Sync</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <div id="viewMain">
+    <div class="card">
+      <div class="card-title">
+        <span>Anstehende Arbeiten (Alle Geräte)</span>
+        <span class="pill" id="dueCountBadge">0 fällig</span>
+      </div>
+      <div id="globalDueList"></div>
+    </div>
+
+    <div class="machine-bar" id="machineBar"></div>
+
+    <div class="card">
+      <div class="card-title">
+        <div>
+          <span id="activeMachineName">Maschine</span>
+          <span class="pill" id="activeMachineScope">Gemeinschaft</span>
+        </div>
+        <div class="action-group">
+          <button class="btn secondary small" onclick="promptHoursUpdate()">Bh abgleichen</button>
+          <button class="btn danger small" onclick="deleteActiveMachine()" title="Maschine löschen">Löschen</button>
+        </div>
+      </div>
+      <div style="font-size:13px; color:var(--muted);" id="activeMachineHoursInfo"></div>
+    </div>
+
+    <div class="tabs" id="machineTabs"></div>
+
+    <div id="tabService" class="card">
+      <div class="card-title">
+        <span>Service-Intervalle</span>
+        <button class="btn secondary small" onclick="openServiceForm(null)">+ Intervall</button>
+      </div>
+      <div id="serviceFormWrap" class="hidden" style="background:#f7faf8; padding:12px; border-radius:10px; margin-bottom:12px; border:1px solid var(--border);">
+        <strong id="serviceFormTitle" style="font-size:14px;">Neues Service-Intervall</strong>
+        <input type="hidden" id="editSrvId" />
+        <label>Bezeichnung der Wartung</label>
+        <input id="srvTitle" placeholder="z. B. Motoröl &amp; Filter wechseln" />
+        <div class="row">
+          <div>
+            <label>Intervall Typ</label>
+            <select id="srvType" onchange="updateServiceFormLabels()">
+              <option value="hours">Betriebsstunden (Bh)</option>
+              <option value="months">Monate / Datum</option>
+            </select>
+          </div>
+          <div>
+            <label id="srvIntervalLabel">Alle X Bh</label>
+            <input id="srvInterval" type="number" value="250" />
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label>Letzter Service bei (Bh)</label>
+            <input id="srvLastHours" type="number" step="0.1" />
+          </div>
+          <div>
+            <label>Letzter Service am (Datum)</label>
+            <input id="srvLastDate" type="date" />
+          </div>
+        </div>
+        <div class="row">
+          <button class="btn secondary" onclick="closeServiceForm()">Abbrechen</button>
+          <button class="btn" onclick="saveServiceItem()">Speichern</button>
+        </div>
+      </div>
+      <div id="machineServiceList"></div>
+    </div>
+
+    <div id="tabHarvest" class="card hidden">
+      <div class="card-title"><span>Ernte-Einsatz erfassen</span></div>
+      <div class="row">
+        <div>
+          <label>Fahrer</label>
+          <select id="hrvDriver"></select>
+        </div>
+        <div>
+          <label>Kultur</label>
+          <select id="hrvCrop"></select>
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label>Abrechnungs-Typ</label>
+          <select id="hrvType" onchange="toggleCustomerField()">
+            <option value="Partner A">Eigene Fläche: Partner A</option>
+            <option value="Partner B">Eigene Fläche: Partner B</option>
+            <option value="Lohnarbeit">Lohnarbeit (Drittkunde)</option>
+          </select>
+        </div>
+        <div>
+          <label>Fläche (ha)</label>
+          <input id="hrvHa" type="number" step="0.01" placeholder="z. B. 4.50" />
+        </div>
+      </div>
+      <div id="customerFieldWrap" class="hidden">
+        <label>Lohnkunde / Schlagname</label>
+        <input id="hrvCustomer" placeholder="z. B. Müller Hof / Am Wald" />
+      </div>
+      <div class="row">
+        <div>
+          <label>Startzeit</label>
+          <input id="hrvStart" type="time" />
+        </div>
+        <div>
+          <label>Stoppzeit</label>
+          <input id="hrvEnd" type="time" />
+        </div>
+      </div>
+      <div class="muted-line" id="gpsPreview"></div>
+      <div class="row">
+        <button class="btn secondary" onclick="startHarvestTimer()">Start + GPS-Pin</button>
+        <button class="btn" onclick="saveHarvestEntry()">Einsatz speichern</button>
+      </div>
+      <div style="margin-top:14px;">
+        <strong>Letzte Einsätze</strong>
+        <div id="harvestList"></div>
+      </div>
+    </div>
+
+    <div id="tabFuel" class="card hidden">
+      <div class="card-title"><span>Morgens: Tanken &amp; Schmieren</span></div>
+      <div class="row">
+        <div>
+          <label>Wer tankt / schmiert?</label>
+          <select id="fuelDriver"></select>
+        </div>
+        <div>
+          <label>Diesel (Liter)</label>
+          <input id="fuelDiesel" type="number" step="0.1" placeholder="z. B. 185" />
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label>AdBlue (Liter)</label>
+          <input id="fuelAdblue" type="number" step="0.1" placeholder="z. B. 15" />
+        </div>
+        <div>
+          <label>Schmierdienst</label>
+          <select id="fuelGreased">
+            <option value="Ja">Abgeschmiert (Ja)</option>
+            <option value="Nein">Nicht geschmiert</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn" onclick="saveFuelEntry()">Tanken &amp; Schmieren speichern</button>
+      <div style="margin-top:14px;">
+        <strong>Tank- &amp; Schmierprotokoll</strong>
+        <div id="fuelList"></div>
+      </div>
+    </div>
+
+    <div id="tabRepair" class="card hidden">
+      <div class="card-title"><span>Reparatur / Ersatzteil eintragen</span></div>
+      <label>Was wurde gemacht / verbaut?</label>
+      <input id="repDesc" placeholder="z. B. Keilriemen getauscht / Doppelfinger" />
+      <div class="row">
+        <div>
+          <label>Wer hat's gemacht / bezahlt?</label>
+          <select id="repBy"></select>
+        </div>
+        <div>
+          <label>Materialkosten (€)</label>
+          <input id="repCost" type="number" step="0.01" placeholder="0.00" />
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label>Eigene Stunden (h)</label>
+          <input id="repHours" type="number" step="0.5" placeholder="0" />
+        </div>
+        <div>
+          <label>Status</label>
+          <select id="repStatus">
+            <option value="Erledigt">Erledigt</option>
+            <option value="Winter-Check">Für Winter-Check merken</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn" onclick="saveRepairEntry()">Reparatur speichern</button>
+      <div style="margin-top:14px;">
+        <strong>Reparatur-Historie</strong>
+        <div id="repairList"></div>
+      </div>
+    </div>
+
+    <div id="tabWinter" class="card hidden">
+      <div class="card-title"><span>Winter-Abrechnung (Mähdrescher)</span></div>
+      <div class="stat-grid" id="winterStats"></div>
+      <div style="margin-top:10px;">
+        <strong>Flächen nach Kultur</strong>
+        <div id="winterCrops"></div>
+      </div>
+      <div style="margin-top:12px;">
+        <strong>Lohnarbeit-Aufstellung</strong>
+        <div id="winterContractList"></div>
+      </div>
+      <div style="margin-top:12px;">
+        <strong>Offene Winter-Check Reparaturen</strong>
+        <div id="winterTodoRepairs"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="viewSettings" class="hidden">
+    <div class="card">
+      <div class="card-title"><span>Sync-Test &amp; Datensicherung (JSON)</span></div>
+      <div style="font-size:13px; color:var(--muted); margin-bottom:8px;">
+        Im Modus <strong>Sync</strong> werden nur Gemeinschafts-Maschinen abgeglichen. Deine Schlepper bleiben immer lokal.
+      </div>
+      <div class="row">
+        <button class="btn" onclick="exportJson()">JSON-Backup speichern</button>
+        <button class="btn secondary" onclick="document.getElementById('jsonFileInput').click()">JSON-Backup laden</button>
+      </div>
+      <input type="file" id="jsonFileInput" accept=".json" class="hidden" onchange="importJson(event)" />
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Maschinen verwalten</span></div>
+      <div id="settingsMachineList"></div>
+      <hr style="border:none; border-top:1px solid var(--border); margin:12px 0;" />
+      <strong style="font-size:13px;">Neue Maschine ergänzen</strong>
+      <label>Maschinenname</label>
+      <input id="newMachineName" placeholder="z. B. Deutz D 5206 oder Kipper" />
+      <div class="row">
+        <div>
+          <label>Maschinen-Typ</label>
+          <select id="newMachineType">
+            <option value="tractor">Schlepper / Wartungsmaschine</option>
+            <option value="harvester">Erntemaschine (mit ha &amp; Tanken)</option>
+          </select>
+        </div>
+        <div>
+          <label>Sichtbarkeit</label>
+          <select id="newMachineScope">
+            <option value="Privat">Privat (nur ich)</option>
+            <option value="Gemeinschaft">Gemeinschaft</option>
+          </select>
+        </div>
+      </div>
+      <label>Aktuelle Betriebsstunden (Bh)</label>
+      <input id="newMachineHours" type="number" value="0" />
+      <button class="btn" onclick="addMachine()">Maschine anlegen</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Fahrer verwalten</span></div>
+      <div class="row">
+        <input id="newDriverName" placeholder="Name des Fahrers" />
+        <button class="btn" style="margin-top:0;" onclick="addDriver()">Hinzufügen</button>
+      </div>
+      <div id="settingsDriverList" style="margin-top:8px;"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Kulturen verwalten</span></div>
+      <div class="row">
+        <input id="newCropName" placeholder="z. B. Triticale / Dinkel" />
+        <button class="btn" style="margin-top:0;" onclick="addCrop()">Hinzufügen</button>
+      </div>
+      <div id="settingsCropList" style="margin-top:8px;"></div>
+    </div>
+  </div>
+</div>
+
+<div class="bottom-nav">
+  <button id="navMain" class="active" onclick="switchView('main')">Fuhrpark &amp; Arbeiten</button>
+  <button id="navSettings" onclick="switchView('settings')">Stammdaten &amp; JSON</button>
+</div>
+
+<script>
+const STORAGE_KEY = 'deutz_flotte_ernte_v2';
+
+function addMonths(dateStr, months) {
+  const d = new Date(dateStr);
+  d.setMonth(d.getMonth() + months);
+  return d.toISOString().slice(0, 10);
+}
+
+const today = new Date().toISOString().slice(0, 10);
+
+const defaultData = {
+  syncMode: false,
+  activeMachineId: 'm_c7206',
+  activeTab: 'service',
+  drivers: ['Partner A', 'Partner B'],
+  crops: ['Winterweizen', 'Wintergerste', 'Sommergerste', 'Raps', 'Körnermais', 'Soja'],
+  machines: [
+    { id: 'm_c7206', name: 'Deutz-Fahr C7206 TSB', type: 'harvester', scope: 'Gemeinschaft', hours: 1420, lastHoursDate: today },
+    { id: 'm_k410', name: 'Deutz Agrotron K410', type: 'tractor', scope: 'Privat', hours: 4850, lastHoursDate: today },
+    { id: 'm_dx310', name: 'Deutz DX 3.10', type: 'tractor', scope: 'Privat', hours: 7620, lastHoursDate: today },
+    { id: 'm_407', name: 'Deutz AgroXtra 4.07', type: 'tractor', scope: 'Privat', hours: 6340, lastHoursDate: today }
+  ],
+  services: [
+    { id: 's1', machineId: 'm_c7206', title: 'Luftfilter & Kühlerpaket reinigen', type: 'hours', interval: 50, lastHours: 1385, lastDate: today },
+    { id: 's2', machineId: 'm_c7206', title: 'Motoröl & Filter wechseln', type: 'hours', interval: 250, lastHours: 1200, lastDate: today },
+    { id: 's3', machineId: 'm_c7206', title: 'Hydrostat- & Getriebeöl prüfen/wechseln', type: 'hours', interval: 500, lastHours: 1000, lastDate: today },
+    { id: 's4', machineId: 'm_k410', title: 'Motoröl & Filter (500 Bh)', type: 'hours', interval: 500, lastHours: 4400, lastDate: today },
+    { id: 's5', machineId: 'm_k410', title: 'Hydraulik-Druck- & Rücklauffilter', type: 'hours', interval: 500, lastHours: 4400, lastDate: today },
+    { id: 's6', machineId: 'm_k410', title: 'HU / TÜV Prüfung', type: 'months', interval: 24, lastHours: 4500, lastDate: addMonths(today, -22) },
+    { id: 's7', machineId: 'm_dx310', title: 'Kühlrippen & Gebläse reinigen (luftgekühlt)', type: 'hours', interval: 50, lastHours: 7580, lastDate: today },
+    { id: 's8', machineId: 'm_dx310', title: 'Motoröl & Filter wechseln (250 Bh)', type: 'hours', interval: 250, lastHours: 7400, lastDate: today },
+    { id: 's9', machineId: 'm_dx310', title: 'Ventilspiel prüfen & Getriebeöl', type: 'hours', interval: 500, lastHours: 7200, lastDate: today },
+    { id: 's10', machineId: 'm_dx310', title: 'HU / TÜV Prüfung', type: 'months', interval: 24, lastHours: 7300, lastDate: addMonths(today, -14) },
+    { id: 's11', machineId: 'm_407', title: 'Kühlrippen & Gebläse reinigen (luftgekühlt)', type: 'hours', interval: 50, lastHours: 6305, lastDate: today },
+    { id: 's12', machineId: 'm_407', title: 'Motoröl & Filter wechseln (250 Bh)', type: 'hours', interval: 250, lastHours: 6120, lastDate: today },
+    { id: 's13', machineId: 'm_407', title: 'HU / TÜV Prüfung', type: 'months', interval: 24, lastHours: 6000, lastDate: addMonths(today, -23) }
+  ],
+  harvests: [],
+  fuels: [],
+  repairs: [],
+  runningTimer: null,
+  lastGps: null
+};
+
+let state = loadState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('deutz_flotte_ernte_v1');
+    return raw ? Object.assign({}, defaultData, JSON.parse(raw)) : JSON.parse(JSON.stringify(defaultData));
+  } catch (e) {
+    return JSON.parse(JSON.stringify(defaultData));
+  }
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function setSyncMode(isSync) {
+  state.syncMode = isSync;
+  saveState();
+  renderHeader();
+}
+
+function renderHeader() {
+  document.getElementById('btnOffline').classList.toggle('active', !state.syncMode);
+  document.getElementById('btnSync').classList.toggle('active', state.syncMode);
+  document.getElementById('syncStatusText').textContent = state.syncMode
+    ? 'Modus: Sync aktiv (Nur Gemeinschafts-Maschinen)'
+    : 'Modus: Offline (Lokal gespeichert)';
+}
+
+function getDueItems() {
+  const items = [];
+  const now = new Date();
+  state.services.forEach(s => {
+    const m = state.machines.find(x => x.id === s.machineId);
+    if (!m) return;
+    if (s.type === 'hours') {
+      const dueAt = s.lastHours + s.interval;
+      const remaining = dueAt - m.hours;
+      const estDays = Math.round((remaining / (m.type === 'harvester' ? 1.5 : 0.6)));
+      const estDate = new Date(now.getTime() + estDays * 86400000).toISOString().slice(0, 10);
+      items.push({
+        service: s,
+        machine: m,
+        status: remaining <= 0 ? 'overdue' : (remaining <= 35 ? 'soon' : 'ok'),
+        urgency: remaining,
+        dueLabel: `Bei ${dueAt} Bh (${remaining <= 0 ? Math.abs(remaining) + ' Bh überfällig' : 'noch ' + remaining + ' Bh'})`,
+        dateLabel: `Prognose: ${estDate.split('-').reverse().join('.')}`
+      });
+    } else {
+      const dueDateStr = addMonths(s.lastDate, s.interval);
+      const dueDate = new Date(dueDateStr);
+      const diffDays = Math.round((dueDate - now) / 86400000);
+      items.push({
+        service: s,
+        machine: m,
+        status: diffDays <= 0 ? 'overdue' : (diffDays <= 45 ? 'soon' : 'ok'),
+        urgency: diffDays,
+        dueLabel: `${m.hours} Bh aktuell (alle ${s.interval} Mon.)`,
+        dateLabel: `Fällig am ${dueDateStr.split('-').reverse().join('.')}`
+      });
+    }
+  });
+  return items.sort((a, b) => a.urgency - b.urgency);
+}
+
+function completeService(serviceId) {
+  const s = state.services.find(x => x.id === serviceId);
+  if (!s) return;
+  const m = state.machines.find(x => x.id === s.machineId);
+  s.lastHours = m ? m.hours : s.lastHours;
+  s.lastDate = new Date().toISOString().slice(0, 10);
+  saveState();
+  renderAll();
+}
+
+function deleteServiceItem(serviceId) {
+  const s = state.services.find(x => x.id === serviceId);
+  if (!s) return;
+  if (!confirm(`Service-Aufgabe "${s.title}" wirklich löschen?`)) return;
+  state.services = state.services.filter(x => x.id !== serviceId);
+  saveState();
+  renderAll();
+}
+
+function renderGlobalDue() {
+  const list = getDueItems();
+  const urgent = list.filter(x => x.status !== 'ok');
+  document.getElementById('dueCountBadge').textContent = `${urgent.length} fällig / bald`;
+  const container = document.getElementById('globalDueList');
+  container.innerHTML = list.slice(0, 6).map(item => `
+    <div class="due-item ${item.status}">
+      <div>
+        <strong>${item.machine.name}:</strong> ${item.service.title}
+        <div class="due-meta">${item.dateLabel} · ${item.dueLabel}</div>
+      </div>
+      <div class="action-group">
+        <button class="btn small" onclick="completeService('${item.service.id}')">Erledigt</button>
+      </div>
+    </div>
+  `).join('') || '<div class="muted-line">Keine Service-Aufgaben angelegt.</div>';
+}
+
+function selectMachine(id) {
+  state.activeMachineId = id;
+  closeServiceForm();
+  const m = state.machines.find(x => x.id === id);
+  if (m && m.type !== 'harvester' && ['harvest', 'fuel', 'winter'].includes(state.activeTab)) {
+    state.activeTab = 'service';
+  }
+  saveState();
+  renderAll();
+}
+
+function deleteMachineById(id) {
+  if (state.machines.length <= 1) {
+    alert('Mindestens eine Maschine muss vorhanden bleiben.');
+    return;
+  }
+  const m = state.machines.find(x => x.id === id);
+  if (!m) return;
+  if (!confirm(`Maschine "${m.name}" und alle zugehörigen Service-Intervalle wirklich löschen?`)) return;
+  state.machines = state.machines.filter(x => x.id !== id);
+  state.services = state.services.filter(s => s.machineId !== id);
+  state.repairs = state.repairs.filter(r => r.machineId !== id);
+  if (state.activeMachineId === id) {
+    state.activeMachineId = state.machines[0].id;
+  }
+  saveState();
+  renderAll();
+}
+
+function deleteActiveMachine() {
+  deleteMachineById(state.activeMachineId);
+}
+
+function renderMachines() {
+  if (!state.machines.some(m => m.id === state.activeMachineId) && state.machines.length > 0) {
+    state.activeMachineId = state.machines[0].id;
+  }
+  const bar = document.getElementById('machineBar');
+  bar.innerHTML = state.machines.map(m => `
+    <button class="machine-chip ${m.id === state.activeMachineId ? 'active' : ''}" onclick="selectMachine('${m.id}')">
+      <strong>${m.name}</strong>
+      <span>${m.hours} Bh · ${m.scope}</span>
+    </button>
+  `).join('');
+
+  const m = state.machines.find(x => x.id === state.activeMachineId) || state.machines[0];
+  document.getElementById('activeMachineName').textContent = m.name;
+  const scopeEl = document.getElementById('activeMachineScope');
+  scopeEl.textContent = m.scope;
+  scopeEl.className = 'pill ' + (m.scope === 'Privat' ? 'private' : '');
+  document.getElementById('activeMachineHoursInfo').textContent =
+    `Aktueller Stand: ${m.hours} Bh (letzter Abgleich: ${m.lastHoursDate.split('-').reverse().join('.')})`;
+
+  const tabs = m.type === 'harvester'
+    ? [
+        { id: 'service', label: 'Service' },
+        { id: 'harvest', label: 'Einsatz & Lohn' },
+        { id: 'fuel', label: 'Tanken & Schmieren' },
+        { id: 'repair', label: 'Reparaturen' },
+        { id: 'winter', label: 'Winter-Übersicht' }
+      ]
+    : [
+        { id: 'service', label: 'Service-Intervalle' },
+        { id: 'repair', label: 'Reparaturen & Teile' }
+      ];
+
+  if (!tabs.some(t => t.id === state.activeTab)) state.activeTab = 'service';
+
+  document.getElementById('machineTabs').innerHTML = tabs.map(t => `
+    <button class="tab-btn ${state.activeTab === t.id ? 'active' : ''}" onclick="selectTab('${t.id}')">${t.label}</button>
+  `).join('');
+
+  ['service', 'harvest', 'fuel', 'repair', 'winter'].forEach(t => {
+    const el = document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1));
+    el.classList.toggle('hidden', state.activeTab !== t || (m.type !== 'harvester' && ['harvest', 'fuel', 'winter'].includes(t)));
+  });
+}
+
+function selectTab(tabId) {
+  state.activeTab = tabId;
+  saveState();
+  renderMachines();
+}
+
+function promptHoursUpdate() {
+  const m = state.machines.find(x => x.id === state.activeMachineId);
+  const val = prompt(`Aktuelle Betriebsstunden für ${m.name} eingeben:`, m.hours);
+  if (val !== null && !isNaN(parseFloat(val))) {
+    m.hours = parseFloat(val);
+    m.lastHoursDate = new Date().toISOString().slice(0, 10);
+    saveState();
+    renderAll();
+  }
+}
+
+function updateServiceFormLabels() {
+  const type = document.getElementById('srvType').value;
+  document.getElementById('srvIntervalLabel').textContent = type === 'hours' ? 'Alle X Bh' : 'Alle X Monate';
+}
+
+function openServiceForm(serviceId) {
+  const m = state.machines.find(x => x.id === state.activeMachineId);
+  const wrap = document.getElementById('serviceFormWrap');
+  wrap.classList.remove('hidden');
+
+  if (serviceId) {
+    const s = state.services.find(x => x.id === serviceId);
+    if (!s) return;
+    document.getElementById('serviceFormTitle').textContent = 'Service-Intervall bearbeiten';
+    document.getElementById('editSrvId').value = s.id;
+    document.getElementById('srvTitle').value = s.title;
+    document.getElementById('srvType').value = s.type;
+    document.getElementById('srvInterval').value = s.interval;
+    document.getElementById('srvLastHours').value = s.lastHours;
+    document.getElementById('srvLastDate').value = s.lastDate;
+  } else {
+    document.getElementById('serviceFormTitle').textContent = 'Neues Service-Intervall';
+    document.getElementById('editSrvId').value = '';
+    document.getElementById('srvTitle').value = '';
+    document.getElementById('srvType').value = 'hours';
+    document.getElementById('srvInterval').value = 250;
+    document.getElementById('srvLastHours').value = m ? m.hours : 0;
+    document.getElementById('srvLastDate').value = today;
+  }
+  updateServiceFormLabels();
+}
+
+function closeServiceForm() {
+  document.getElementById('serviceFormWrap').classList.add('hidden');
+}
+
+function saveServiceItem() {
+  const editId = document.getElementById('editSrvId').value;
+  const title = document.getElementById('srvTitle').value.trim();
+  const type = document.getElementById('srvType').value;
+  const interval = parseInt(document.getElementById('srvInterval').value, 10);
+  const lastHours = parseFloat(document.getElementById('srvLastHours').value) || 0;
+  const lastDate = document.getElementById('srvLastDate').value || today;
+
+  if (!title || !interval || interval <= 0) {
+    alert('Bitte Bezeichnung und gültiges Intervall eingeben.');
+    return;
+  }
+
+  if (editId) {
+    const s = state.services.find(x => x.id === editId);
+    if (s) {
+      s.title = title;
+      s.type = type;
+      s.interval = interval;
+      s.lastHours = lastHours;
+      s.lastDate = lastDate;
+    }
+  } else {
+    state.services.push({
+      id: 's_' + Date.now(),
+      machineId: state.activeMachineId,
+      title,
+      type,
+      interval,
+      lastHours,
+      lastDate
+    });
+  }
+
+  closeServiceForm();
+  saveState();
+  renderAll();
+}
+
+function renderMachineServices() {
+  const m = state.machines.find(x => x.id === state.activeMachineId);
+  const items = getDueItems().filter(x => x.machine.id === m.id);
+  document.getElementById('machineServiceList').innerHTML = items.map(item => `
+    <div class="due-item ${item.status}">
+      <div>
+        <strong>${item.service.title}</strong>
+        <div class="due-meta">${item.dateLabel} · ${item.dueLabel}</div>
+      </div>
+      <div class="action-group">
+        <button class="btn secondary small" onclick="openServiceForm('${item.service.id}')">Bearbeiten</button>
+        <button class="btn small" onclick="completeService('${item.service.id}')">Erledigt</button>
+        <button class="btn danger small" onclick="deleteServiceItem('${item.service.id}')">✕</button>
+      </div>
+    </div>
+  `).join('') || '<div class="muted-line">Keine Service-Intervalle hinterlegt.</div>';
+}
+
+function toggleCustomerField() {
+  const isLohn = document.getElementById('hrvType').value === 'Lohnarbeit';
+  document.getElementById('customerFieldWrap').classList.toggle('hidden', !isLohn);
+}
+
+function startHarvestTimer() {
+  const now = new Date();
+  const timeStr = now.toTimeString().slice(0, 5);
+  document.getElementById('hrvStart').value = timeStr;
+  state.runningTimer = { start: timeStr, date: today };
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(pos => {
+      state.lastGps = `${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`;
+      document.getElementById('gpsPreview').textContent = `GPS-Pin gespeichert: ${state.lastGps}`;
+      saveState();
+    }, () => {
+      document.getElementById('gpsPreview').textContent = 'GPS nicht verfügbar (Einsatz startet trotzdem).';
+    });
+  }
+  saveState();
+}
+
+function saveHarvestEntry() {
+  const ha = parseFloat(document.getElementById('hrvHa').value);
+  if (!ha || ha <= 0) return alert('Bitte gedroschene Hektar eingeben.');
+  const endTime = document.getElementById('hrvEnd').value || new Date().toTimeString().slice(0, 5);
+  state.harvests.unshift({
+    id: 'h_' + Date.now(),
+    date: today,
+    driver: document.getElementById('hrvDriver').value,
+    crop: document.getElementById('hrvCrop').value,
+    type: document.getElementById('hrvType').value,
+    customer: document.getElementById('hrvCustomer').value.trim(),
+    ha,
+    start: document.getElementById('hrvStart').value || '-',
+    end: endTime,
+    gps: state.lastGps || null
+  });
+  document.getElementById('hrvHa').value = '';
+  document.getElementById('hrvCustomer').value = '';
+  state.lastGps = null;
+  document.getElementById('gpsPreview').textContent = '';
+  saveState();
+  renderAll();
+}
+
+function deleteHarvest(id) {
+  if (!confirm('Diesen Ernte-Einsatz löschen?')) return;
+  state.harvests = state.harvests.filter(x => x.id !== id);
+  saveState();
+  renderAll();
+}
+
+function saveFuelEntry() {
+  const diesel = parseFloat(document.getElementById('fuelDiesel').value) || 0;
+  const adblue = parseFloat(document.getElementById('fuelAdblue').value) || 0;
+  const greased = document.getElementById('fuelGreased').value;
+  state.fuels.unshift({
+    id: 'f_' + Date.now(),
+    date: today,
+    driver: document.getElementById('fuelDriver').value,
+    diesel,
+    adblue,
+    greased
+  });
+  document.getElementById('fuelDiesel').value = '';
+  document.getElementById('fuelAdblue').value = '';
+  saveState();
+  renderAll();
+}
+
+function deleteFuel(id) {
+  if (!confirm('Diesen Tank-Eintrag löschen?')) return;
+  state.fuels = state.fuels.filter(x => x.id !== id);
+  saveState();
+  renderAll();
+}
+
+function saveRepairEntry() {
+  const desc = document.getElementById('repDesc').value.trim();
+  if (!desc) return alert('Bitte kurze Beschreibung eingeben.');
+  state.repairs.unshift({
+    id: 'r_' + Date.now(),
+    machineId: state.activeMachineId,
+    date: today,
+    desc,
+    by: document.getElementById('repBy').value,
+    cost: parseFloat(document.getElementById('repCost').value) || 0,
+    hours: parseFloat(document.getElementById('repHours').value) || 0,
+    status: document.getElementById('repStatus').value
+  });
+  document.getElementById('repDesc').value = '';
+  document.getElementById('repCost').value = '';
+  document.getElementById('repHours').value = '';
+  saveState();
+  renderAll();
+}
+
+function deleteRepair(id) {
+  if (!confirm('Diesen Reparatur-Eintrag löschen?')) return;
+  state.repairs = state.repairs.filter(x => x.id !== id);
+  saveState();
+  renderAll();
+}
+
+function renderListsAndWinter() {
+  const driverOpts = state.drivers.map(d => `<option value="${d}">${d}</option>`).join('');
+  ['hrvDriver', 'fuelDriver', 'repBy'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = driverOpts + (id === 'repBy' ? '<option value="Werkstatt">Werkstatt</option>' : '');
+  });
+  document.getElementById('hrvCrop').innerHTML = state.crops.map(c => `<option value="${c}">${c}</option>`).join('');
+
+  document.getElementById('harvestList').innerHTML = state.harvests.map(h => `
+    <div class="list-row">
+      <div>
+        <strong>${h.ha.toFixed(2)} ha ${h.crop}</strong> (${h.type}${h.customer ? ': ' + h.customer : ''})
+        <div class="muted-line">${h.date} · Fahrer: ${h.driver} · ${h.start}–${h.end} ${h.gps ? '· GPS: ' + h.gps : ''}</div>
+      </div>
+      <button class="btn danger small" onclick="deleteHarvest('${h.id}')">✕</button>
+    </div>
+  `).join('') || '<div class="muted-line">Noch keine Einsätze erfasst.</div>';
+
+  document.getElementById('fuelList').innerHTML = state.fuels.map(f => `
+    <div class="list-row">
+      <div>
+        <strong>${f.diesel} L Diesel</strong> · ${f.adblue} L AdBlue · Geschmiert: ${f.greased}
+        <div class="muted-line">${f.date} · Durch: ${f.driver}</div>
+      </div>
+      <button class="btn danger small" onclick="deleteFuel('${f.id}')">✕</button>
+    </div>
+  `).join('') || '<div class="muted-line">Noch keine Tank-Einträge.</div>';
+
+  const mRepairs = state.repairs.filter(r => r.machineId === state.activeMachineId);
+  document.getElementById('repairList').innerHTML = mRepairs.map(r => `
+    <div class="list-row">
+      <div>
+        <strong>${r.desc}</strong> (${r.status})
+        <div class="muted-line">${r.date} · ${r.by} · Material: ${r.cost.toFixed(2)} € · Arbeit: ${r.hours} h</div>
+      </div>
+      <button class="btn danger small" onclick="deleteRepair('${r.id}')">✕</button>
+    </div>
+  `).join('') || '<div class="muted-line">Keine Reparaturen für diese Maschine eingetragen.</div>';
+
+  const haA = state.harvests.filter(h => h.type === 'Partner A').reduce((s, x) => s + x.ha, 0);
+  const haB = state.harvests.filter(h => h.type === 'Partner B').reduce((s, x) => s + x.ha, 0);
+  const haLohn = state.harvests.filter(h => h.type === 'Lohnarbeit').reduce((s, x) => s + x.ha, 0);
+  const dieselSum = state.fuels.reduce((s, x) => s + x.diesel, 0);
+
+  document.getElementById('winterStats').innerHTML = `
+    <div class="stat-box"><div class="val">${haA.toFixed(2)} ha</div><div class="lbl">Partner A (Eigen)</div></div>
+    <div class="stat-box"><div class="val">${haB.toFixed(2)} ha</div><div class="lbl">Partner B (Eigen)</div></div>
+    <div class="stat-box"><div class="val">${haLohn.toFixed(2)} ha</div><div class="lbl">Lohnarbeit Gesamt</div></div>
+    <div class="stat-box"><div class="val">${dieselSum.toFixed(0)} L</div><div class="lbl">Diesel Gesamt</div></div>
+  `;
+
+  const cropMap = {};
+  state.harvests.forEach(h => { cropMap[h.crop] = (cropMap[h.crop] || 0) + h.ha; });
+  document.getElementById('winterCrops').innerHTML = Object.entries(cropMap).map(([c, ha]) =>
+    `<div class="list-row"><span><strong>${c}</strong></span><span>${ha.toFixed(2)} ha</span></div>`
+  ).join('') || '<div class="muted-line">Keine Daten vorhanden.</div>';
+
+  document.getElementById('winterContractList').innerHTML = state.harvests
+    .filter(h => h.type === 'Lohnarbeit')
+    .map(h => `<div class="list-row"><div><strong>${h.customer || 'Kunde'}:</strong> ${h.ha.toFixed(2)} ha ${h.crop} (Fahrer: ${h.driver}${h.gps ? ', GPS: ' + h.gps : ''})</div></div>`)
+    .join('') || '<div class="muted-line">Keine Lohnarbeit erfasst.</div>';
+
+  document.getElementById('winterTodoRepairs').innerHTML = state.repairs
+    .filter(r => r.status === 'Winter-Check')
+    .map(r => `<div class="list-row"><div><strong>${r.desc}</strong> (${r.date})</div></div>`)
+    .join('') || '<div class="muted-line">Keine offenen Winter-Check Punkte.</div>';
+
+  // Stammdaten-Listen mit Lösch-Button
+  document.getElementById('settingsMachineList').innerHTML = state.machines.map(m => `
+    <div class="list-row">
+      <div>
+        <strong>${m.name}</strong>
+        <div class="muted-line">${m.hours} Bh · ${m.scope} · ${m.type === 'harvester' ? 'Erntemaschine' : 'Wartungsmaschine'}</div>
+      </div>
+      <button class="btn danger small" onclick="deleteMachineById('${m.id}')">Löschen</button>
+    </div>
+  `).join('');
+
+  document.getElementById('settingsDriverList').innerHTML = state.drivers.map(d => `
+    <div class="list-row">
+      <span>${d}</span>
+      <button class="btn danger small" onclick="deleteDriver('${d.replace(/'/g, "\'")}')">✕</button>
+    </div>
+  `).join('');
+
+  document.getElementById('settingsCropList').innerHTML = state.crops.map(c => `
+    <div class="list-row">
+      <span>${c}</span>
+      <button class="btn danger small" onclick="deleteCrop('${c.replace(/'/g, "\'")}')">✕</button>
+    </div>
+  `).join('');
+}
+
+function addDriver() {
+  const val = document.getElementById('newDriverName').value.trim();
+  if (val && !state.drivers.includes(val)) {
+    state.drivers.push(val);
+    document.getElementById('newDriverName').value = '';
+    saveState(); renderAll();
+  }
+}
+
+function deleteDriver(name) {
+  if (state.drivers.length <= 1) return alert('Mindestens ein Fahrer muss vorhanden bleiben.');
+  if (!confirm(`Fahrer "${name}" löschen?`)) return;
+  state.drivers = state.drivers.filter(d => d !== name);
+  saveState(); renderAll();
+}
+
+function addCrop() {
+  const val = document.getElementById('newCropName').value.trim();
+  if (val && !state.crops.includes(val)) {
+    state.crops.push(val);
+    document.getElementById('newCropName').value = '';
+    saveState(); renderAll();
+  }
+}
+
+function deleteCrop(name) {
+  if (state.crops.length <= 1) return alert('Mindestens eine Kultur muss vorhanden bleiben.');
+  if (!confirm(`Kultur "${name}" löschen?`)) return;
+  state.crops = state.crops.filter(c => c !== name);
+  saveState(); renderAll();
+}
+
+function addMachine() {
+  const name = document.getElementById('newMachineName').value.trim();
+  if (!name) return;
+  const type = document.getElementById('newMachineType').value;
+  const scope = document.getElementById('newMachineScope').value;
+  const hours = parseFloat(document.getElementById('newMachineHours').value) || 0;
+  const id = 'm_' + Date.now();
+  state.machines.push({ id, name, type, scope, hours, lastHoursDate: today });
+  state.activeMachineId = id;
+  document.getElementById('newMachineName').value = '';
+  saveState();
+  switchView('main');
+  renderAll();
+}
+
+function exportJson() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `deutz-fuhrpark-backup-${today}.json`;
+  a.click();
+}
+
+function importJson(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      state = Object.assign({}, defaultData, JSON.parse(e.target.result));
+      saveState();
+      renderAll();
+      alert('Backup erfolgreich geladen!');
+    } catch (err) {
+      alert('Ungültige JSON-Datei.');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function switchView(view) {
+  document.getElementById('viewMain').classList.toggle('hidden', view !== 'main');
+  document.getElementById('viewSettings').classList.toggle('hidden', view !== 'settings');
+  document.getElementById('navMain').classList.toggle('active', view === 'main');
+  document.getElementById('navSettings').classList.toggle('active', view === 'settings');
+}
+
+function renderAll() {
+  renderHeader();
+  renderGlobalDue();
+  renderMachines();
+  renderMachineServices();
+  renderListsAndWinter();
+}
+
+renderAll();
+</script>
+</body>
+</html>
